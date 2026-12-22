@@ -1,0 +1,6 @@
+{
+  "appId": "com.karamveer.studyvault",
+  "appName": "Study Vault",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
