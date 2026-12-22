@@ -8,6 +8,9 @@ on:
 jobs:
   android-build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -27,8 +30,10 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Check Android SDK & accept licenses
+        run: |
+          ls -la "$ANDROID_SDK_ROOT" || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Install Capacitor & scaffold Android
         run: |
