@@ -16,8 +16,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify web assets
-        run: test -f www/index.html && test -f capacitor.config.json
+      - name: Verify web assets and widget files
+        run: |
+          test -f www/index.html
+          test -f capacitor.config.json
+          test -f widgets/widget_study_vault.xml
+          test -f widgets/study_vault_widget_info.xml
+          test -f widgets/StudyVaultWidgetProvider.kt
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
@@ -43,6 +48,39 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Inject native home-screen widget
+        run: |
+          RES_DIR="android/app/src/main/res"
+          KOTLIN_DIR="android/app/src/main/java/com/karamveer/studyvault"
+
+          mkdir -p "$RES_DIR/layout" "$RES_DIR/xml" "$KOTLIN_DIR"
+          cp widgets/widget_study_vault.xml "$RES_DIR/layout/widget_study_vault.xml"
+          cp widgets/study_vault_widget_info.xml "$RES_DIR/xml/study_vault_widget_info.xml"
+          cp widgets/StudyVaultWidgetProvider.kt "$KOTLIN_DIR/StudyVaultWidgetProvider.kt"
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          txt = p.read_text(encoding="utf-8")
+          receiver = """
+          <receiver
+              android:name=".StudyVaultWidgetProvider"
+              android:exported="true">
+              <intent-filter>
+                  <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                  <action android:name="com.karamveer.studyvault.ACTION_START" />
+                  <action android:name="com.karamveer.studyvault.ACTION_STOP" />
+              </intent-filter>
+              <meta-data
+                  android:name="android.appwidget.provider"
+                  android:resource="@xml/study_vault_widget_info" />
+          </receiver>
+          """
+          if "StudyVaultWidgetProvider" not in txt:
+              txt = txt.replace("</application>", receiver + "\n    </application>", 1)
+              p.write_text(txt, encoding="utf-8")
+          PY
 
       - name: Build debug APK
         run: |
