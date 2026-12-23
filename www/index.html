@@ -3,61 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Study Vault</title>
+  <title>Study Vault 3D</title>
   <style>
     :root {
-      --bg: #eef2f6; --card: #ffffff; --primary: #2f4858; --accent: #33658a;
-      --start: #2b7a4b; --stop: #b8332a; --text: #1b2631; --muted: #5c6b73; --border: #cfd8dc;
+      --bg1: #0d1522;
+      --bg2: #16243a;
+      --card: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text: #eef5fc;
+      --muted: #9eb3c8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --start: #10b981;
+      --stop: #ef4444;
     }
-    [data-theme="sage"] { --bg: #edf3ef; --primary: #2d4f43; --accent: #3f6f5e; --border: #c5d6cc; }
-    [data-theme="sand"] { --bg: #f5f1ea; --primary: #594a3c; --accent: #8c6d46; --border: #dfd5c5; }
-    [data-theme="slate"] { --bg: #e9eef5; --primary: #243447; --accent: #4a6fa5; --border: #c6d1df; }
-    [data-theme="focus"] { --bg: #182026; --card: #222c34; --primary: #dce7ef; --accent: #6da0c4; --text: #eef4f8; --muted: #9fb0bd; --border: #33424e; }
-
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
-    .wrap { max-width: 520px; margin: 0 auto; }
-    .card {
-      background: var(--card); border-radius: 18px; padding: 16px;
-      margin-bottom: 12px; border: 1px solid var(--border);
-      box-shadow: 0 8px 20px rgba(27, 38, 49, 0.07);
+    body {
+      margin: 0; padding: 14px; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at top right, #1e3a5f 0%, var(--bg1) 52%, #0a101b 100%);
     }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    h2, h3, h4 { margin: 0 0 8px 0; }
+    .wrap { max-width: 500px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.16);
+      animation: floatIn 0.35s ease;
+    }
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    h2, h3 { margin: 0 0 6px 0; }
     .muted { color: var(--muted); font-size: 12px; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; margin: 5px 0 10px 0;
-      border-radius: 12px; border: 1px solid var(--border);
-      background: rgba(128,128,128,0.06); color: var(--text); font-size: 14px;
+      width: 100%; padding: 12px; margin: 6px 0 12px 0;
+      border-radius: 14px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 14px;
     }
     button {
-      width: 100%; padding: 12px; border: none; border-radius: 12px;
-      font-size: 14px; font-weight: 600; color: #fff; cursor: pointer;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), 0 10px 20px rgba(0,0,0,0.25);
     }
-    button:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); }
-    .btn-start { background: var(--start); }
-    .btn-stop { background: var(--stop); }
-    .btn-ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); box-shadow: none; }
-    .timer {
-      text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 2px;
-      color: var(--primary); margin: 10px 0; font-variant-numeric: tabular-nums;
+    button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32); }
+    button:disabled { opacity: 0.45; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .btn-start { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-stop { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.2); box-shadow: none;
     }
-    .pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(51,101,138,0.14); color: var(--primary); }
-    .kpi { background: rgba(128,128,128,0.07); border-radius: 12px; padding: 10px; text-align: center; }
-    .kpi strong { display: block; font-size: 16px; color: var(--primary); }
-    .bar-wrap { height: 8px; border-radius: 999px; background: rgba(128,128,128,0.18); overflow: hidden; margin-top: 6px; }
-    .bar { height: 100%; background: var(--start); width: 0%; transition: width 0.25s; }
+    .timer-ring {
+      margin: 12px auto; padding: 18px 10px; border-radius: 20px; text-align: center;
+      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .timer-ring.live { animation: pulseRing 2s infinite; }
+    .timer { font-size: 40px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; color: #e0f2fe; }
     .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-    th, td { border: 1px solid var(--border); padding: 7px 6px; text-align: left; white-space: nowrap; }
-    th { background: rgba(128,128,128,0.1); }
-    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-    .tabs button { padding: 8px; font-size: 12px; box-shadow: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { border: 1px solid rgba(255,255,255,0.12); padding: 8px 6px; text-align: left; }
+    th { background: rgba(56,189,248,0.14); color: #bae6fd; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -65,34 +86,27 @@
   <div class="wrap">
     <div class="card row">
       <div>
-        <h2 style="margin:0;">Study Vault</h2>
-        <div class="muted">Offline-first tracker · PDF & Code sync</div>
+        <h2>Study Vault</h2>
+        <div class="muted">Offline P2P · 3D Tech Edition</div>
       </div>
-      <div class="row" style="width:auto;">
-        <select id="themeSelect" style="width:auto; margin:0; padding:6px 8px; font-size:12px;" onchange="applyTheme()">
-          <option value="default">Ice</option>
-          <option value="sage">Sage</option>
-          <option value="sand">Sand</option>
-          <option value="slate">Slate</option>
-          <option value="focus">Focus Dark</option>
-        </select>
-        <span id="rolePill" class="pill">Signed out</span>
-      </div>
+      <span id="rolePill" class="pill">GUEST</span>
     </div>
 
     <!-- LOGIN -->
     <div id="loginCard" class="card">
       <h3>Sign In</h3>
       <label class="muted">Account Type</label>
-      <select id="roleInput">
+      <select id="roleInput" onchange="toggleAdminPin()">
         <option value="student">Student</option>
         <option value="admin">Admin</option>
       </select>
-      <label class="muted">Name or ID</label>
-      <input id="nameInput" type="text" placeholder="Enter student name or admin" />
-      <label class="muted">PIN (Admin default: 1234)</label>
-      <input id="pinInput" type="password" placeholder="Enter PIN" />
-      <button class="btn-primary" onclick="signIn()">Continue</button>
+      <label class="muted">Name / ID</label>
+      <input id="nameInput" type="text" placeholder="Enter your name" />
+      <div id="adminPinWrap" class="hidden">
+        <label class="muted">Admin PIN (default: 1234)</label>
+        <input id="pinInput" type="password" placeholder="Enter admin PIN" />
+      </div>
+      <button class="btn-primary" onclick="signIn()">Enter Vault</button>
     </div>
 
     <!-- STUDENT -->
@@ -102,61 +116,30 @@
           <h3 id="studentTitle">Student</h3>
           <button class="btn-ghost" style="width:auto; padding:6px 12px;" onclick="signOut()">Sign out</button>
         </div>
-        <div class="grid-3" style="margin:8px 0;">
-          <div class="kpi"><span class="muted">Today</span><strong id="kpiToday">0h 0m</strong></div>
-          <div class="kpi"><span class="muted">Streak</span><strong id="kpiStreak">0d</strong></div>
-          <div class="kpi"><span class="muted">Target</span><strong id="kpiGoal">240m</strong></div>
+        <select id="subjectInput">
+          <option>Mathematics</option>
+          <option>General Studies</option>
+          <option>Reasoning</option>
+          <option>English</option>
+        </select>
+        <div id="timerBox" class="timer-ring">
+          <div id="clockDisplay" class="timer">00:00:00</div>
+          <div id="clockStatus" class="muted">Ready to focus</div>
         </div>
-        <div class="bar-wrap"><div id="goalBar" class="bar"></div></div>
-
-        <div class="row" style="margin-top:10px;">
-          <select id="subjectInput" style="flex:1; margin:0;"></select>
-          <button class="btn-ghost" style="width:auto; padding:10px;" onclick="addSubject()">+ Sub</button>
-          <button class="btn-ghost" style="width:auto; padding:10px;" onclick="removeSubject()">- Sub</button>
-        </div>
-
-        <div id="clockDisplay" class="timer">00:00:00</div>
         <div class="grid">
-          <button id="startBtn" class="btn-start" onclick="startSession()">Start</button>
-          <button id="stopBtn" class="btn-stop" onclick="stopSession()" disabled>Stop & Save</button>
-        </div>
-        <div class="grid" style="margin-top:8px;">
-          <button class="btn-ghost" onclick="startPomodoro(25)">25m Pomodoro</button>
-          <button class="btn-ghost" onclick="toggleSound()">Chime: <span id="soundState">ON</span></button>
+          <button id="startBtn" class="btn-start" onclick="startSession()">START</button>
+          <button id="stopBtn" class="btn-stop" onclick="stopSession()" disabled>STOP & SAVE</button>
         </div>
       </div>
 
       <div class="card">
-        <div class="tabs">
-          <button class="btn-primary" onclick="switchStudentTab('sessions')">Sessions</button>
-          <button class="btn-ghost" onclick="switchStudentTab('manual')">Manual Log</button>
-          <button class="btn-ghost" onclick="switchStudentTab('settings')">Goal & Backup</button>
+        <h3>My Sessions & P2P Sync</h3>
+        <div class="table-scroll" id="studentTable"></div>
+        <div class="grid" style="margin-top:12px;">
+          <button class="btn-primary" onclick="shareP2P()">P2P / Wi-Fi Share</button>
+          <button class="btn-ghost" onclick="copySync()">Copy Sync Code</button>
         </div>
-
-        <div id="tabSessions">
-          <div class="table-scroll" id="studentTable"></div>
-          <div class="grid" style="margin-top:10px;">
-            <button class="btn-primary" onclick="exportStudentPDF()">Export PDF (Sync)</button>
-            <button class="btn-ghost" onclick="copySync()">Copy Sync Code</button>
-          </div>
-        </div>
-
-        <div id="tabManual" class="hidden">
-          <input id="manualDate" type="date" />
-          <input id="manualMins" type="number" min="1" placeholder="Duration in minutes (e.g. 45)" />
-          <input id="manualNote" type="text" placeholder="Optional topic note" />
-          <button class="btn-start" onclick="addManualSession()">Add Manual Session</button>
-        </div>
-
-        <div id="tabSettings" class="hidden">
-          <label class="muted">Daily Study Goal (minutes)</label>
-          <input id="goalInput" type="number" min="15" value="240" onchange="saveGoal()" />
-          <div class="grid">
-            <button class="btn-ghost" onclick="exportJSON()">Backup JSON</button>
-            <button class="btn-ghost" onclick="document.getElementById('jsonRestore').click()">Restore JSON</button>
-          </div>
-          <input id="jsonRestore" type="file" accept=".json" class="hidden" onchange="restoreJSON(event)" />
-        </div>
+        <button class="btn-ghost" style="margin-top:8px;" onclick="exportStudentPDF()">Export Sync PDF</button>
       </div>
     </div>
 
@@ -164,82 +147,47 @@
     <div id="adminCard" class="hidden">
       <div class="card">
         <div class="row">
-          <h3>Admin Dashboard</h3>
+          <h3>Admin Analytics</h3>
           <button class="btn-ghost" style="width:auto; padding:6px 12px;" onclick="signOut()">Sign out</button>
         </div>
-        <div class="grid">
-          <input id="fromDate" type="date" onchange="renderAdmin()" />
-          <input id="toDate" type="date" onchange="renderAdmin()" />
-        </div>
-        <div class="tabs">
-          <button class="btn-primary" onclick="switchAdminTab('summary')">Student × Date</button>
-          <button class="btn-ghost" onclick="switchAdminTab('raw')">All Sessions</button>
-        </div>
+        <input id="dateFilter" type="date" onchange="renderAdmin()" />
         <div class="table-scroll" id="adminTable"></div>
-        <div class="grid" style="margin-top:10px;">
-          <button class="btn-primary" onclick="exportAdminCSV()">Export CSV</button>
-          <button class="btn-ghost" onclick="clearAdminRecords()">Clear All</button>
-        </div>
+        <button class="btn-primary" style="margin-top:12px;" onclick="exportAdminCSV()">Export CSV</button>
       </div>
 
       <div class="card">
-        <h3>Offline Sync / PDF Import</h3>
-        <textarea id="syncBox" rows="3" placeholder="Paste SVSYNC:... code or JSON here"></textarea>
-        <button class="btn-start" onclick="importSync()">Merge Records</button>
-        <input type="file" accept=".pdf,.txt,.json" style="margin-top:10px;" onchange="importFile(event)" />
+        <h3>Receive Student Sync (P2P / Same Wi-Fi)</h3>
+        <div class="muted">Student ke phone se Quick Share / Wi-Fi Direct file select karein ya SVSYNC code paste karein:</div>
+        <textarea id="syncBox" rows="3" placeholder="Paste SVSYNC:... code here"></textarea>
+        <button class="btn-start" onclick="importSync()">Merge Sync Code</button>
+        <input type="file" accept=".svsync,.json,.pdf,.txt" style="margin-top:10px;" onchange="importFile(event)" />
       </div>
     </div>
   </div>
 
   <script>
-    const STORE_KEY = 'study_vault_final_db_v1';
-    const USER_KEY = 'study_vault_final_user_v1';
-    const TIMER_KEY = 'study_vault_final_timer_v1';
+    const DB_KEY = 'sv3d_db_v1';
+    const USER_KEY = 'sv3d_user_v1';
+    const TIMER_KEY = 'sv3d_timer_v1';
 
-    let db = JSON.parse(localStorage.getItem(STORE_KEY) || JSON.stringify({
-      subjects: ['Mathematics', 'General Studies', 'Reasoning', 'English'],
-      goalMinutes: 240,
-      theme: 'default',
-      sound: true,
-      records: []
-    }));
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"records":[]}');
     let user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
     let ticker = null;
-    let adminViewMode = 'summary';
 
-    const saveDB = () => localStorage.setItem(STORE_KEY, JSON.stringify(db));
+    const saveDB = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
     const today = () => new Date().toISOString().slice(0, 10);
     const fmt = (m) => `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`;
 
-    function applyTheme() {
-      const sel = document.getElementById('themeSelect');
-      if (user) { db.theme = sel.value; saveDB(); }
-      document.documentElement.setAttribute('data-theme', sel.value);
-    }
-
-    function playChime() {
-      if (!db.sound) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.value = 660;
-        gain.gain.value = 0.08;
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 260);
-      } catch {}
-    }
-
-    function toggleSound() {
-      db.sound = !db.sound; saveDB();
-      document.getElementById('soundState').textContent = db.sound ? 'ON' : 'OFF';
+    function toggleAdminPin() {
+      const isAdmin = document.getElementById('roleInput').value === 'admin';
+      document.getElementById('adminPinWrap').classList.toggle('hidden', !isAdmin);
     }
 
     function signIn() {
       const role = document.getElementById('roleInput').value;
       const name = document.getElementById('nameInput').value.trim();
       const pin = document.getElementById('pinInput').value.trim();
-      if (!name) return alert('Please enter a name.');
+      if (!name) return alert('Please enter your name.');
       if (role === 'admin' && pin !== '1234') return alert('Invalid admin PIN.');
       user = { role, name };
       localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -249,78 +197,50 @@
     function signOut() { user = null; localStorage.removeItem(USER_KEY); renderApp(); }
 
     function renderApp() {
-      document.getElementById('themeSelect').value = db.theme || 'default';
-      document.documentElement.setAttribute('data-theme', db.theme || 'default');
-      document.getElementById('soundState').textContent = db.sound ? 'ON' : 'OFF';
       document.getElementById('loginCard').classList.toggle('hidden', !!user);
       document.getElementById('studentCard').classList.toggle('hidden', !user || user.role !== 'student');
       document.getElementById('adminCard').classList.toggle('hidden', !user || user.role !== 'admin');
-      document.getElementById('rolePill').textContent = user ? `${user.role.toUpperCase()} · ${user.name}` : 'Signed out';
-
+      document.getElementById('rolePill').textContent = user ? `${user.role.toUpperCase()} · ${user.name}` : 'GUEST';
       if (user?.role === 'student') {
         document.getElementById('studentTitle').textContent = user.name;
-        document.getElementById('goalInput').value = db.goalMinutes || 240;
-        document.getElementById('manualDate').value = today();
-        renderSubjects();
-        renderStudent();
-        syncTimer();
+        renderStudent(); syncTimer();
       } else if (user?.role === 'admin') {
         renderAdmin();
       }
     }
 
-    function renderSubjects() {
-      const sel = document.getElementById('subjectInput');
-      sel.innerHTML = db.subjects.map(s => `<option>${s}</option>`).join('');
-    }
-    function addSubject() {
-      const s = prompt('New subject name:');
-      if (s && s.trim() && !db.subjects.includes(s.trim())) { db.subjects.push(s.trim()); saveDB(); renderSubjects(); }
-    }
-    function removeSubject() {
-      const s = document.getElementById('subjectInput').value;
-      if (db.subjects.length > 1) { db.subjects = db.subjects.filter(x => x !== s); saveDB(); renderSubjects(); }
-    }
-    function saveGoal() {
-      db.goalMinutes = Math.max(15, Number(document.getElementById('goalInput').value) || 240);
-      saveDB(); renderStudent();
-    }
-
-    function startSession(targetMins = null) {
+    function startSession() {
       localStorage.setItem(TIMER_KEY, JSON.stringify({
         student: user.name,
         subject: document.getElementById('subjectInput').value,
-        startedAt: Date.now(),
-        targetMins
+        startedAt: Date.now()
       }));
       syncTimer();
     }
-    function startPomodoro(mins) { startSession(mins); }
 
     function syncTimer() {
       clearInterval(ticker);
       const raw = localStorage.getItem(TIMER_KEY);
       const startBtn = document.getElementById('startBtn');
       const stopBtn = document.getElementById('stopBtn');
+      const box = document.getElementById('timerBox');
       if (!raw) {
         startBtn.disabled = false; stopBtn.disabled = true;
+        box.classList.remove('live');
         document.getElementById('clockDisplay').textContent = '00:00:00';
+        document.getElementById('clockStatus').textContent = 'Ready to focus';
         return;
       }
       const active = JSON.parse(raw);
       startBtn.disabled = true; stopBtn.disabled = false;
+      box.classList.add('live');
+      document.getElementById('clockStatus').textContent = `Studying ${active.subject}`;
       const tick = () => {
-        const elapsedSec = Math.floor((Date.now() - active.startedAt) / 1000);
-        const hh = String(Math.floor(elapsedSec / 3600)).padStart(2, '0');
-        const mm = String(Math.floor((elapsedSec % 3600) / 60)).padStart(2, '0');
-        const ss = String(elapsedSec % 60).padStart(2, '0');
+        const s = Math.floor((Date.now() - active.startedAt) / 1000);
+        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
         document.getElementById('clockDisplay').textContent = `${hh}:${mm}:${ss}`;
-        if (active.targetMins && elapsedSec >= active.targetMins * 60 && !active.notified) {
-          active.notified = true;
-          localStorage.setItem(TIMER_KEY, JSON.stringify(active));
-          playChime();
-          alert(`Pomodoro target (${active.targetMins}m) completed!`);
-        }
       };
       tick();
       ticker = setInterval(tick, 1000);
@@ -331,78 +251,47 @@
       if (!raw) return;
       const active = JSON.parse(raw);
       const minutes = Math.max(1, Math.round((Date.now() - active.startedAt) / 60000));
-      db.records.push({
-        id: `${active.student}_${active.startedAt}`,
-        student: active.student, subject: active.subject, date: today(), minutes, note: ''
-      });
+      db.records.push({ id: `${active.student}_${active.startedAt}`, student: active.student, subject: active.subject, date: today(), minutes });
       saveDB(); localStorage.removeItem(TIMER_KEY);
-      playChime(); syncTimer(); renderStudent();
-    }
-
-    function addManualSession() {
-      const date = document.getElementById('manualDate').value || today();
-      const minutes = Math.max(1, Number(document.getElementById('manualMins').value) || 0);
-      const note = document.getElementById('manualNote').value.trim();
-      if (!minutes) return alert('Enter valid minutes.');
-      db.records.push({
-        id: `${user.name}_manual_${Date.now()}`,
-        student: user.name, subject: document.getElementById('subjectInput').value, date, minutes, note
-      });
-      saveDB(); document.getElementById('manualMins').value = ''; document.getElementById('manualNote').value = '';
-      renderStudent(); alert('Manual session saved.');
-    }
-
-    function computeStreak(records) {
-      const days = new Set(records.map(r => r.date));
-      let streak = 0;
-      const cur = new Date();
-      while (days.has(cur.toISOString().slice(0, 10))) {
-        streak++; cur.setDate(cur.getDate() - 1);
-      }
-      return streak;
+      syncTimer(); renderStudent();
     }
 
     function renderStudent() {
       const mine = db.records.filter(r => r.student === user.name);
-      const todayMins = mine.filter(r => r.date === today()).reduce((a, b) => a + b.minutes, 0);
-      const goal = db.goalMinutes || 240;
-      document.getElementById('kpiToday').textContent = fmt(todayMins);
-      document.getElementById('kpiStreak').textContent = `${computeStreak(mine)}d`;
-      document.getElementById('kpiGoal').textContent = `${goal}m`;
-      document.getElementById('goalBar').style.width = `${Math.min(100, (todayMins / goal) * 100)}%`;
-
-      if (!mine.length) {
-        document.getElementById('studentTable').innerHTML = '<p class="muted">No sessions yet.</p>';
-        return;
-      }
-      const rows = mine.slice().reverse().map(r =>
-        `<tr><td>${r.date}</td><td>${r.subject}</td><td>${fmt(r.minutes)}</td><td>${r.note || '-'}</td></tr>`
-      ).join('');
-      document.getElementById('studentTable').innerHTML =
-        `<table><thead><tr><th>Date</th><th>Subject</th><th>Duration</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table>`;
+      if (!mine.length) { document.getElementById('studentTable').innerHTML = '<p class="muted">No sessions recorded yet.</p>'; return; }
+      const rows = mine.slice().reverse().map(r => `<tr><td>${r.date}</td><td>${r.subject}</td><td>${fmt(r.minutes)}</td></tr>`).join('');
+      document.getElementById('studentTable').innerHTML = `<table><thead><tr><th>Date</th><th>Subject</th><th>Duration</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
-    function switchStudentTab(tab) {
-      document.getElementById('tabSessions').classList.toggle('hidden', tab !== 'sessions');
-      document.getElementById('tabManual').classList.toggle('hidden', tab !== 'manual');
-      document.getElementById('tabSettings').classList.toggle('hidden', tab !== 'settings');
-    }
-
-    function getSyncPayload() {
+    function getSyncCode() {
       const mine = db.records.filter(r => r.student === user.name);
       return 'SVSYNC:' + btoa(unescape(encodeURIComponent(JSON.stringify(mine))));
     }
 
-    function copySync() {
-      const p = getSyncPayload();
-      navigator.clipboard?.writeText(p).then(() => alert('Sync code copied.')).catch(() => prompt('Copy sync code:', p));
+    async function shareP2P() {
+      const payload = getSyncCode();
+      const file = new File([payload], `StudyVault_${user.name.replace(/\s+/g,'_')}_${today()}.svsync`, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'Study Vault Sync', text: payload, files: [file] }); return; } catch {}
+      }
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Study Vault Sync', text: payload }); return; } catch {}
+      }
+      copySync();
     }
 
-    function buildOfflinePdfBlob(lines, payload) {
+    function copySync() {
+      const p = getSyncCode();
+      navigator.clipboard?.writeText(p).then(() => alert('SVSYNC code copied for P2P / Wi-Fi share!')).catch(() => prompt('Copy sync code:', p));
+    }
+
+    function exportStudentPDF() {
+      const mine = db.records.filter(r => r.student === user.name);
       const safe = (s) => String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([()\\])/g, '\\$1');
-      const ops = ['BT', '/F1 15 Tf', '40 770 Td', '(Study Vault - Student Report) Tj', '/F1 10 Tf', '0 -22 Td'];
-      lines.slice(0, 34).forEach((l) => ops.push(`(${safe(l)}) Tj`, '0 -16 Td'));
-      ops.push('/F1 8 Tf', '0 -16 Td', `(${safe(payload)}) Tj`, 'ET');
+      const lines = [`Student: ${user.name}`, `Date: ${today()}`, '--------------------------------', ...mine.map(r => `${r.date} | ${r.subject} | ${r.minutes}m`)];
+      const ops = ['BT', '/F1 14 Tf', '40 770 Td', '(Study Vault Report) Tj', '/F1 10 Tf', '0 -22 Td'];
+      lines.slice(0, 32).forEach(l => ops.push(`(${safe(l)}) Tj`, '0 -16 Td'));
+      ops.push('/F1 7 Tf', '0 -16 Td', `(${safe(getSyncCode())}) Tj`, 'ET');
       const stream = ops.join('\n');
       const objs = [
         '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
@@ -411,73 +300,34 @@
         '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
         `5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`
       ];
-      let pdf = '%PDF-1.4\n'; const offsets = [0];
-      objs.forEach((o) => { offsets.push(pdf.length); pdf += o + '\n'; });
+      let pdf = '%PDF-1.4\n'; const off = [0];
+      objs.forEach(o => { off.push(pdf.length); pdf += o + '\n'; });
       const xref = pdf.length;
       pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objs.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+      for (let i = 1; i <= objs.length; i++) pdf += String(off[i]).padStart(10, '0') + ' 00000 n \n';
       pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-      return new Blob([pdf], { type: 'application/pdf' });
-    }
-
-    function exportStudentPDF() {
-      const mine = db.records.filter(r => r.student === user.name);
-      const lines = [`Student: ${user.name}`, `Date: ${today()}`, '----------------------------------------',
-        ...mine.map(r => `${r.date} | ${r.subject} | ${r.minutes} mins`)];
-      const blob = buildOfflinePdfBlob(lines, getSyncPayload());
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url;
-      a.download = `StudyVault_${user.name.replace(/\s+/g, '_')}_${today()}.pdf`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function switchAdminTab(mode) { adminViewMode = mode; renderAdmin(); }
-
-    function filteredAdminRecords() {
-      const from = document.getElementById('fromDate').value;
-      const to = document.getElementById('toDate').value;
-      return db.records.filter(r => (!from || r.date >= from) && (!to || r.date <= to));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+      a.download = `StudyVault_${user.name.replace(/\s+/g,'_')}_${today()}.pdf`;
+      a.click();
     }
 
     function renderAdmin() {
-      const list = filteredAdminRecords();
-      if (!list.length) { document.getElementById('adminTable').innerHTML = '<p class="muted">No records in selected range.</p>'; return; }
-      if (adminViewMode === 'raw') {
-        const rows = list.slice().reverse().map(r =>
-          `<tr><td>${r.student}</td><td>${r.date}</td><td>${r.subject}</td><td>${fmt(r.minutes)}</td></tr>`
-        ).join('');
-        document.getElementById('adminTable').innerHTML =
-          `<table><thead><tr><th>Student</th><th>Date</th><th>Subject</th><th>Duration</th></tr></thead><tbody>${rows}</tbody></table>`;
-        return;
-      }
-      const students = [...new Set(list.map(r => r.student))].sort();
-      const dates = [...new Set(list.map(r => r.date))].sort().reverse();
+      const f = document.getElementById('dateFilter').value;
+      const list = f ? db.records.filter(r => r.date === f) : db.records;
+      if (!list.length) { document.getElementById('adminTable').innerHTML = '<p class="muted">No student records yet.</p>'; return; }
       const map = {};
-      list.forEach(r => { map[`${r.date}|${r.student}`] = (map[`${r.date}|${r.student}`] || 0) + r.minutes; });
-      const head = `<th>Date</th>${students.map(s => `<th>${s}</th>`).join('')}<th>Total</th>`;
-      const body = dates.map(d => {
-        let rowSum = 0;
-        const cells = students.map(s => {
-          const m = map[`${d}|${s}`] || 0; rowSum += m;
-          return `<td>${m ? fmt(m) : '-'}</td>`;
-        }).join('');
-        return `<tr><td>${d}</td>${cells}<td><strong>${fmt(rowSum)}</strong></td></tr>`;
-      }).join('');
-      document.getElementById('adminTable').innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      list.forEach(r => { const k = `${r.student}|${r.date}`; map[k] = (map[k] || 0) + r.minutes; });
+      const rows = Object.entries(map).map(([k, m]) => { const [s, d] = k.split('|'); return `<tr><td>${s}</td><td>${d}</td><td><strong>${fmt(m)}</strong></td></tr>`; }).join('');
+      document.getElementById('adminTable').innerHTML = `<table><thead><tr><th>Student</th><th>Date</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
     function exportAdminCSV() {
-      const list = filteredAdminRecords();
-      const csv = ['student,date,subject,minutes', ...list.map(r => `${r.student},${r.date},${r.subject},${r.minutes}`)].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `StudyVault_Admin_${today()}.csv`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function clearAdminRecords() {
-      if (confirm('Delete all admin records?')) { db.records = []; saveDB(); renderAdmin(); }
+      const csv = ['student,date,subject,minutes', ...db.records.map(r => `${r.student},${r.date},${r.subject},${r.minutes}`)].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `StudyVault_Admin_${today()}.csv`;
+      a.click();
     }
 
     function mergeRecords(arr) {
@@ -492,50 +342,25 @@
       const raw = document.getElementById('syncBox').value.trim();
       if (!raw) return;
       try {
-        let jsonText = raw;
-        if (raw.includes('SVSYNC:')) {
-          const b64 = raw.split('SVSYNC:')[1].trim().split(/\s/)[0];
-          jsonText = decodeURIComponent(escape(atob(b64)));
-        }
-        const count = mergeRecords(JSON.parse(jsonText));
+        const b64 = raw.includes('SVSYNC:') ? raw.split('SVSYNC:')[1].trim().split(/\s/)[0] : raw;
+        const json = raw.includes('SVSYNC:') ? decodeURIComponent(escape(atob(b64))) : raw;
+        const count = mergeRecords(JSON.parse(json));
         document.getElementById('syncBox').value = '';
-        alert(`${count} new record(s) merged.`);
-      } catch { alert('Invalid sync payload.'); }
+        alert(`${count} new session(s) synced!`);
+      } catch { alert('Invalid sync code format.'); }
     }
 
     function importFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const match = String(reader.result || '').match(/SVSYNC:[A-Za-z0-9+/=]+/);
-        if (!match) return alert('No SVSYNC payload found in file.');
-        document.getElementById('syncBox').value = match[0];
+      const r = new FileReader();
+      r.onload = () => {
+        const m = String(r.result || '').match(/SVSYNC:[A-Za-z0-9+/=]+/);
+        if (!m) return alert('No SVSYNC payload found in file.');
+        document.getElementById('syncBox').value = m[0];
         importSync();
       };
-      reader.readAsText(file);
-    }
-
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `StudyVault_Backup_${today()}.json`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function restoreJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed.records)) {
-            db = { ...db, ...parsed }; saveDB(); renderApp(); alert('Backup restored.');
-          }
-        } catch { alert('Invalid backup JSON.'); }
-      };
-      reader.readAsText(file);
+      r.readAsText(file);
     }
 
     renderApp();
