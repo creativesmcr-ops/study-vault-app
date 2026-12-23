@@ -39,15 +39,16 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject 3D widget, drawables, unique 3D icon & Kotlin fix
+      - name: Inject 3D widget, bridge, drawables, unique 3D icon & Kotlin fix
         run: |
           RES_DIR="android/app/src/main/res"
-          KOTLIN_DIR="android/app/src/main/java/com/karamveer/studyvault"
+          APP_SRC_DIR="android/app/src/main/java/com/karamveer/studyvault"
 
-          mkdir -p "$RES_DIR/layout" "$RES_DIR/xml" "$RES_DIR/drawable" "$KOTLIN_DIR"
+          mkdir -p "$RES_DIR/layout" "$RES_DIR/xml" "$RES_DIR/drawable" "$APP_SRC_DIR"
           cp widgets/widget_study_vault.xml "$RES_DIR/layout/widget_study_vault.xml"
           cp widgets/study_vault_widget_info.xml "$RES_DIR/xml/study_vault_widget_info.xml"
-          cp widgets/StudyVaultWidgetProvider.kt "$KOTLIN_DIR/StudyVaultWidgetProvider.kt"
+          cp widgets/StudyVaultWidgetProvider.kt "$APP_SRC_DIR/StudyVaultWidgetProvider.kt"
+          cp widgets/StudyVaultBridge.java "$APP_SRC_DIR/StudyVaultBridge.java"
 
           cat > "$RES_DIR/drawable/widget_bg_3d.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
@@ -99,7 +100,27 @@ jobs:
               txt = txt.replace("</application>", receiver + "\n    </application>", 1)
               mp.write_text(txt, encoding="utf-8")
 
-          # 2. Detect Kotlin version from variables.gradle if present
+          # 2. Wire StudyVaultBridge into MainActivity.java
+          main_java = Path("android/app/src/main/java/com/karamveer/studyvault/MainActivity.java")
+          if main_java.exists():
+              mtxt = main_java.read_text(encoding="utf-8")
+              if "StudyVaultBridge" not in mtxt:
+                  hook = """
+          android.webkit.WebView wv = getBridge().getWebView();
+          if (wv != null) {
+              wv.getSettings().setJavaScriptEnabled(true);
+              wv.addJavascriptInterface(new StudyVaultBridge(this, null), "StudyVaultBridge");
+          }
+                  """
+                  if "super.onCreate(savedInstanceState);" in mtxt:
+                      mtxt = mtxt.replace(
+                          "super.onCreate(savedInstanceState);",
+                          "super.onCreate(savedInstanceState);" + hook,
+                          1
+                      )
+                      main_java.write_text(mtxt, encoding="utf-8")
+
+          # 3. Detect Kotlin version from variables.gradle if present
           kotlin_ver = "1.9.24"
           vp = Path("android/variables.gradle")
           if vp.exists():
@@ -107,7 +128,7 @@ jobs:
               if m:
                   kotlin_ver = m.group(1)
 
-          # 3. Add Kotlin Gradle plugin classpath to root android/build.gradle
+          # 4. Add Kotlin Gradle plugin classpath to root android/build.gradle
           root_gp = Path("android/build.gradle")
           rg = root_gp.read_text(encoding="utf-8")
           if "kotlin-gradle-plugin" not in rg:
@@ -119,7 +140,7 @@ jobs:
               )
               root_gp.write_text(rg, encoding="utf-8")
 
-          # 4. Enable kotlin-android in android/app/build.gradle cleanly
+          # 5. Enable kotlin-android in android/app/build.gradle cleanly
           app_gp = Path("android/app/build.gradle")
           ag = app_gp.read_text(encoding="utf-8")
           ag = re.sub(r"^\s*apply plugin:\s*['\"]org\.jetbrains\.kotlin\.android['\"]\s*\n?", "", ag, flags=re.M)
@@ -140,7 +161,7 @@ jobs:
               )
           app_gp.write_text(ag, encoding="utf-8")
 
-          # 5. Generate unique 3D glossy geometric vault icon (skip mipmap-anydpi*)
+          # 6. Generate unique 3D glossy geometric vault icon (skip mipmap-anydpi*)
           def write_3d_icon(path, size=192):
               raw = bytearray()
               cx = cy = size / 2.0
