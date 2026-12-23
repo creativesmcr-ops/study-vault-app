@@ -16,14 +16,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify web assets and widget files
-        run: |
-          test -f www/index.html
-          test -f capacitor.config.json
-          test -f widgets/widget_study_vault.xml
-          test -f widgets/study_vault_widget_info.xml
-          test -f widgets/StudyVaultWidgetProvider.kt
-
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -35,10 +27,8 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Check Android SDK & accept licenses
-        run: |
-          ls -la "$ANDROID_SDK_ROOT" || true
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
       - name: Install Capacitor & scaffold Android
         run: |
@@ -49,20 +39,48 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject native home-screen widget
+      - name: Inject 3D widget, drawables, unique 3D icon & Kotlin fix
         run: |
           RES_DIR="android/app/src/main/res"
           KOTLIN_DIR="android/app/src/main/java/com/karamveer/studyvault"
 
-          mkdir -p "$RES_DIR/layout" "$RES_DIR/xml" "$KOTLIN_DIR"
+          mkdir -p "$RES_DIR/layout" "$RES_DIR/xml" "$RES_DIR/drawable" "$KOTLIN_DIR"
           cp widgets/widget_study_vault.xml "$RES_DIR/layout/widget_study_vault.xml"
           cp widgets/study_vault_widget_info.xml "$RES_DIR/xml/study_vault_widget_info.xml"
           cp widgets/StudyVaultWidgetProvider.kt "$KOTLIN_DIR/StudyVaultWidgetProvider.kt"
 
+          cat > "$RES_DIR/drawable/widget_bg_3d.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="135" android:startColor="#1E293B" android:endColor="#0F172A" />
+              <corners android:radius="20dp" />
+              <stroke android:width="1.5dp" android:color="#38BDF8" />
+          </shape>
+          EOF
+
+          cat > "$RES_DIR/drawable/btn_start_3d.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="90" android:startColor="#059669" android:endColor="#10B981" />
+              <corners android:radius="12dp" />
+          </shape>
+          EOF
+
+          cat > "$RES_DIR/drawable/btn_stop_3d.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <gradient android:angle="90" android:startColor="#E11D48" android:endColor="#F43F5E" />
+              <corners android:radius="12dp" />
+          </shape>
+          EOF
+
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          txt = p.read_text(encoding="utf-8")
+          import struct, zlib
+
+          # 1. Ensure receiver registered in AndroidManifest.xml
+          mp = Path("android/app/src/main/AndroidManifest.xml")
+          txt = mp.read_text(encoding="utf-8")
           receiver = """
           <receiver
               android:name=".StudyVaultWidgetProvider"
@@ -79,7 +97,52 @@ jobs:
           """
           if "StudyVaultWidgetProvider" not in txt:
               txt = txt.replace("</application>", receiver + "\n    </application>", 1)
-              p.write_text(txt, encoding="utf-8")
+              mp.write_text(txt, encoding="utf-8")
+
+          # 2. Ensure Kotlin plugin enabled in android/app/build.gradle
+          gp = Path("android/app/build.gradle")
+          gtxt = gp.read_text(encoding="utf-8")
+          if "kotlin-android" not in gtxt and "org.jetbrains.kotlin.android" not in gtxt:
+              gtxt = gtxt.replace("apply plugin: 'com.android.application'",
+                                  "apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'", 1)
+              gp.write_text(gtxt, encoding="utf-8")
+
+          # 3. Generate unique 3D glossy geometric vault icon (no external packages needed)
+          def write_3d_icon(path, size=192):
+              raw = bytearray()
+              cx = cy = size / 2.0
+              for y in range(size):
+                  raw.append(0)
+                  for x in range(size):
+                      dx, dy = (x - cx) / cx, (y - cy) / cy
+                      d = (dx*dx + dy*dy) ** 0.5
+                      # Deep tech gradient background
+                      r = int(15 + 30 * (1 - y/size))
+                      g = int(28 + 70 * (1 - x/size))
+                      b = int(58 + 120 * (y/size))
+                      # Glowing 3D cyan-indigo ring & cube center
+                      if 0.48 < d < 0.62:
+                          r, g, b = 56, 189, 248
+                      elif abs(dx) < 0.28 and abs(dy) < 0.28:
+                          shade = 0.7 + 0.3 * (1 - (dx + dy + 0.56) / 1.12)
+                          r = min(255, int(99 * shade + 40))
+                          g = min(255, int(102 * shade + 90))
+                          b = min(255, int(241 * shade + 14))
+                      raw.extend([max(0,min(255,r)), max(0,min(255,g)), max(0,min(255,b)), 255])
+
+              def chunk(tag, data):
+                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+
+              png = b"\x89PNG\r\n\x1a\n"
+              png += chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
+              png += chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+              png += chunk(b"IEND", b"")
+              Path(path).write_bytes(png)
+
+          for d in Path("android/app/src/main/res").glob("mipmap-*"):
+              if d.is_dir():
+                  write_3d_icon(d / "ic_launcher.png")
+                  write_3d_icon(d / "ic_launcher_round.png")
           PY
 
       - name: Build debug APK
