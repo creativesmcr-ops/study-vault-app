@@ -6,140 +6,92 @@
   <title>Study Vault 3D</title>
   <style>
     :root {
-      --bg1: #0d1522;
-      --bg2: #16243a;
-      --card: rgba(255, 255, 255, 0.08);
-      --card-border: rgba(255, 255, 255, 0.18);
-      --text: #eef5fc;
-      --muted: #9eb3c8;
-      --accent: #38bdf8;
-      --accent-2: #6366f1;
-      --start: #10b981;
-      --stop: #ef4444;
+      --bg:#0b1320; --card:rgba(255,255,255,0.08); --border:rgba(255,255,255,0.16);
+      --text:#eef6ff; --muted:#9fb4c9; --cyan:#38bdf8; --indigo:#6366f1; --emerald:#10b981; --rose:#f43f5e;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; padding: 14px; min-height: 100vh; color: var(--text);
-      background: radial-gradient(circle at top right, #1e3a5f 0%, var(--bg1) 52%, #0a101b 100%);
-    }
-    .wrap { max-width: 500px; margin: 0 auto; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; padding:14px; min-height:100vh; color:var(--text); background:radial-gradient(circle at top right,#1d3b63 0%,var(--bg) 55%,#070c14 100%); }
+    .wrap { max-width:540px; margin:0 auto; }
     .card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.16);
-      animation: floatIn 0.35s ease;
+      background:var(--card); backdrop-filter:blur(14px); border:1px solid var(--border);
+      border-radius:22px; padding:16px; margin-bottom:12px;
+      box-shadow:0 14px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.14);
+      animation:pop .28s ease;
     }
-    @keyframes floatIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
-      50% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
-    }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    h2, h3 { margin: 0 0 6px 0; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .pill {
-      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
-      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    input, select, textarea {
-      width: 100%; padding: 12px; margin: 6px 0 12px 0;
-      border-radius: 14px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(15, 23, 42, 0.65); color: var(--text); font-size: 14px;
-    }
-    button {
-      width: 100%; padding: 13px; border: none; border-radius: 14px;
-      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.32), 0 10px 20px rgba(0,0,0,0.25);
-    }
-    button:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32); }
-    button:disabled { opacity: 0.45; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-    .btn-start { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-stop { background: linear-gradient(135deg, #f43f5e, #e11d48); }
-    .btn-ghost {
-      background: rgba(255,255,255,0.08); color: var(--text);
-      border: 1px solid rgba(255,255,255,0.2); box-shadow: none;
-    }
-    .timer-ring {
-      margin: 12px auto; padding: 18px 10px; border-radius: 20px; text-align: center;
-      background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.3);
-    }
-    .timer-ring.live { animation: pulseRing 2s infinite; }
-    .timer { font-size: 40px; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; color: #e0f2fe; }
-    .table-scroll { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { border: 1px solid rgba(255,255,255,0.12); padding: 8px 6px; text-align: left; }
-    th { background: rgba(56,189,248,0.14); color: #bae6fd; }
-    .hidden { display: none !important; }
+    @keyframes pop { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    h2,h3,h4 { margin:0 0 6px 0; }
+    .muted { color:var(--muted); font-size:12px; }
+    .pill { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(56,189,248,.16); color:#7dd3fc; border:1px solid rgba(56,189,248,.35); }
+    input,select,textarea { width:100%; padding:11px; margin:5px 0 10px 0; border-radius:13px; border:1px solid var(--border); background:rgba(10,18,32,.7); color:var(--text); font-size:14px; }
+    button { width:100%; padding:12px; border:none; border-radius:13px; font-size:13px; font-weight:700; color:#fff; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+    button:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+    .b-prim { background:linear-gradient(135deg,var(--cyan),var(--indigo)); }
+    .b-go { background:linear-gradient(135deg,#10b981,#059669); }
+    .b-stop { background:linear-gradient(135deg,#f43f5e,#e11d48); }
+    .b-ghost { background:rgba(255,255,255,.08); border:1px solid var(--border); box-shadow:none; }
+    .timer { text-align:center; font-size:38px; font-weight:800; letter-spacing:2px; font-variant-numeric:tabular-nums; padding:12px; border-radius:16px; background:rgba(2,6,23,.55); border:1px solid rgba(56,189,248,.35); margin:10px 0; }
+    .table-3d { overflow-x:auto; transform:perspective(900px) rotateX(2deg); }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th,td { border:1px solid rgba(255,255,255,.14); padding:8px 6px; text-align:left; white-space:nowrap; }
+    th { background:linear-gradient(90deg,rgba(56,189,248,.28),rgba(99,102,241,.28)); color:#e0f2fe; }
+    .toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#0284c7; color:#fff; padding:10px 16px; border-radius:999px; font-size:12px; font-weight:700; display:none; z-index:99; box-shadow:0 10px 25px rgba(0,0,0,.4); }
+    .hidden { display:none!important; }
   </style>
 </head>
 <body>
+  <div id="toast" class="toast"></div>
   <div class="wrap">
     <div class="card row">
-      <div>
-        <h2>Study Vault</h2>
-        <div class="muted">Offline P2P · 3D Tech Edition</div>
-      </div>
+      <div><h2>Study Vault</h2><div class="muted">3D Offline P2P · Widget Sync</div></div>
       <span id="rolePill" class="pill">GUEST</span>
     </div>
 
     <!-- LOGIN -->
     <div id="loginCard" class="card">
       <h3>Sign In</h3>
-      <label class="muted">Account Type</label>
-      <select id="roleInput" onchange="toggleAdminPin()">
+      <label class="muted">Role</label>
+      <select id="roleInput" onchange="togglePin()">
         <option value="student">Student</option>
         <option value="admin">Admin</option>
       </select>
-      <label class="muted">Name / ID</label>
+      <label class="muted">Name</label>
       <input id="nameInput" type="text" placeholder="Enter your name" />
-      <div id="adminPinWrap" class="hidden">
-        <label class="muted">Admin PIN (default: 1234)</label>
+      <div id="pinWrap" class="hidden">
+        <label class="muted">Admin PIN (1234)</label>
         <input id="pinInput" type="password" placeholder="Enter admin PIN" />
       </div>
-      <button class="btn-primary" onclick="signIn()">Enter Vault</button>
+      <button class="b-prim" onclick="signIn()">Continue</button>
     </div>
 
     <!-- STUDENT -->
     <div id="studentCard" class="hidden">
       <div class="card">
         <div class="row">
-          <h3 id="studentTitle">Student</h3>
-          <button class="btn-ghost" style="width:auto; padding:6px 12px;" onclick="signOut()">Sign out</button>
+          <h3 id="stuName">Student</h3>
+          <button class="b-ghost" style="width:auto;padding:6px 12px;" onclick="signOut()">Logout</button>
         </div>
-        <select id="subjectInput">
-          <option>Mathematics</option>
-          <option>General Studies</option>
-          <option>Reasoning</option>
-          <option>English</option>
+        <select id="subjectInput" onchange="pushWidgetState()">
+          <option>Mathematics</option><option>General Studies</option><option>Reasoning</option><option>English</option>
         </select>
-        <div id="timerBox" class="timer-ring">
-          <div id="clockDisplay" class="timer">00:00:00</div>
-          <div id="clockStatus" class="muted">Ready to focus</div>
-        </div>
+        <div id="clock" class="timer">00:00:00</div>
         <div class="grid">
-          <button id="startBtn" class="btn-start" onclick="startSession()">START</button>
-          <button id="stopBtn" class="btn-stop" onclick="stopSession()" disabled>STOP & SAVE</button>
+          <button id="startBtn" class="b-go" onclick="startTimer()">START</button>
+          <button id="stopBtn" class="b-stop" onclick="stopTimer()" disabled>STOP & SAVE</button>
         </div>
       </div>
 
       <div class="card">
-        <h3>My Sessions & P2P Sync</h3>
-        <div class="table-scroll" id="studentTable"></div>
-        <div class="grid" style="margin-top:12px;">
-          <button class="btn-primary" onclick="shareP2P()">P2P / Wi-Fi Share</button>
-          <button class="btn-ghost" onclick="copySync()">Copy Sync Code</button>
+        <h3>Last 5 Days Sessions (3D)</h3>
+        <div class="table-3d" id="stuTable"></div>
+        <h4 style="margin-top:14px;">3-Way Share & Sync</h4>
+        <div class="grid-3">
+          <button class="b-prim" onclick="shareQuick()">1a. Quick Share</button>
+          <button class="b-go" onclick="syncSameWifi()">1b. Same Wi-Fi</button>
+          <button class="b-ghost" onclick="exportStudentColourPDF()">1c. Colour PDF</button>
         </div>
-        <button class="btn-ghost" style="margin-top:8px;" onclick="exportStudentPDF()">Export Sync PDF</button>
       </div>
     </div>
 
@@ -147,222 +99,211 @@
     <div id="adminCard" class="hidden">
       <div class="card">
         <div class="row">
-          <h3>Admin Analytics</h3>
-          <button class="btn-ghost" style="width:auto; padding:6px 12px;" onclick="signOut()">Sign out</button>
+          <h3>Admin Competitive Board</h3>
+          <button class="b-ghost" style="width:auto;padding:6px 12px;" onclick="signOut()">Logout</button>
         </div>
-        <input id="dateFilter" type="date" onchange="renderAdmin()" />
-        <div class="table-scroll" id="adminTable"></div>
-        <button class="btn-primary" style="margin-top:12px;" onclick="exportAdminCSV()">Export CSV</button>
+        <div class="grid">
+          <input id="fromDate" type="date" onchange="renderAdmin()" />
+          <input id="toDate" type="date" onchange="renderAdmin()" />
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <button class="b-ghost" onclick="setPeriod('daily')">Daily</button>
+          <button class="b-ghost" onclick="setPeriod('weekly')">Weekly</button>
+          <button class="b-ghost" onclick="setPeriod('monthly')">Monthly</button>
+        </div>
+        <div class="table-3d" id="adminTable"></div>
+        <button class="b-prim" style="margin-top:10px;" onclick="exportAdminColourPDF()">Export Colour Table PDF</button>
       </div>
 
       <div class="card">
-        <h3>Receive Student Sync (P2P / Same Wi-Fi)</h3>
-        <div class="muted">Student ke phone se Quick Share / Wi-Fi Direct file select karein ya SVSYNC code paste karein:</div>
-        <textarea id="syncBox" rows="3" placeholder="Paste SVSYNC:... code here"></textarea>
-        <button class="btn-start" onclick="importSync()">Merge Sync Code</button>
-        <input type="file" accept=".svsync,.json,.pdf,.txt" style="margin-top:10px;" onchange="importFile(event)" />
+        <h3>Receive & Import (Quick Share / Wi-Fi / PDF)</h3>
+        <textarea id="syncBox" rows="3" placeholder="Paste SVSYNC:... or JSON"></textarea>
+        <div class="grid">
+          <button class="b-go" onclick="importBox()">Merge Code</button>
+          <input type="file" accept=".pdf,.svsync,.json,.txt" onchange="importFile(event)" />
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const DB_KEY = 'sv3d_db_v1';
-    const USER_KEY = 'sv3d_user_v1';
-    const TIMER_KEY = 'sv3d_timer_v1';
-
+    const DB_KEY='sv3d_db_v1', USER_KEY='sv3d_user_v1', TIMER_KEY='sv3d_timer_v1';
     let db = JSON.parse(localStorage.getItem(DB_KEY) || '{"records":[]}');
     let user = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
     let ticker = null;
 
     const saveDB = () => localStorage.setItem(DB_KEY, JSON.stringify(db));
-    const today = () => new Date().toISOString().slice(0, 10);
-    const fmt = (m) => `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`;
+    const today = () => new Date().toISOString().slice(0,10);
+    const fmt = (m) => `${Math.floor(m/60)}h ${Math.round(m%60)}m`;
+    const notify = (msg) => { const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',2800); };
 
-    function toggleAdminPin() {
-      const isAdmin = document.getElementById('roleInput').value === 'admin';
-      document.getElementById('adminPinWrap').classList.toggle('hidden', !isAdmin);
+    function togglePin(){ document.getElementById('pinWrap').classList.toggle('hidden', document.getElementById('roleInput').value!=='admin'); }
+    function signIn(){
+      const role=document.getElementById('roleInput').value, name=document.getElementById('nameInput').value.trim(), pin=document.getElementById('pinInput').value.trim();
+      if(!name) return notify('Enter name');
+      if(role==='admin' && pin!=='1234') return notify('Wrong PIN');
+      user={role,name}; localStorage.setItem(USER_KEY, JSON.stringify(user)); renderApp();
     }
+    function signOut(){ user=null; localStorage.removeItem(USER_KEY); renderApp(); }
 
-    function signIn() {
-      const role = document.getElementById('roleInput').value;
-      const name = document.getElementById('nameInput').value.trim();
-      const pin = document.getElementById('pinInput').value.trim();
-      if (!name) return alert('Please enter your name.');
-      if (role === 'admin' && pin !== '1234') return alert('Invalid admin PIN.');
-      user = { role, name };
-      localStorage.setItem(USER_KEY, JSON.stringify(user));
-      renderApp();
-    }
-
-    function signOut() { user = null; localStorage.removeItem(USER_KEY); renderApp(); }
-
-    function renderApp() {
+    function renderApp(){
       document.getElementById('loginCard').classList.toggle('hidden', !!user);
-      document.getElementById('studentCard').classList.toggle('hidden', !user || user.role !== 'student');
-      document.getElementById('adminCard').classList.toggle('hidden', !user || user.role !== 'admin');
+      document.getElementById('studentCard').classList.toggle('hidden', !user || user.role!=='student');
+      document.getElementById('adminCard').classList.toggle('hidden', !user || user.role!=='admin');
       document.getElementById('rolePill').textContent = user ? `${user.role.toUpperCase()} · ${user.name}` : 'GUEST';
-      if (user?.role === 'student') {
-        document.getElementById('studentTitle').textContent = user.name;
-        renderStudent(); syncTimer();
-      } else if (user?.role === 'admin') {
-        renderAdmin();
-      }
+      if(user?.role==='student'){ document.getElementById('stuName').textContent=user.name; pollWidget(); renderStudent(); syncUI(); }
+      if(user?.role==='admin'){ renderAdmin(); }
     }
 
-    function startSession() {
-      localStorage.setItem(TIMER_KEY, JSON.stringify({
-        student: user.name,
-        subject: document.getElementById('subjectInput').value,
-        startedAt: Date.now()
-      }));
-      syncTimer();
+    function pushWidgetState(){
+      const raw = localStorage.getItem(TIMER_KEY);
+      const act = raw ? JSON.parse(raw) : null;
+      window.StudyVaultBridge?.setWidgetRunning(!!act, act?.startedAt||0, document.getElementById('subjectInput').value, user?.name||'Student');
     }
 
-    function syncTimer() {
+    function pollWidget(){
+      if(!window.StudyVaultBridge) return;
+      try {
+        const st = JSON.parse(window.StudyVaultBridge.consumeWidgetState());
+        if(Array.isArray(st.pending) && st.pending.length){
+          const added = mergeRecords(st.pending);
+          if(added) notify(`Widget synced ${added} session(s)`);
+        }
+        const cur = JSON.parse(localStorage.getItem(TIMER_KEY)||'null');
+        if(st.running && !cur){
+          localStorage.setItem(TIMER_KEY, JSON.stringify({student:user?.name||st.student, subject:st.subject, startedAt:st.startWall||Date.now()}));
+        } else if(!st.running && cur){
+          localStorage.removeItem(TIMER_KEY);
+        }
+      } catch {}
+    }
+
+    function startTimer(){
+      const now = Date.now();
+      localStorage.setItem(TIMER_KEY, JSON.stringify({student:user.name, subject:document.getElementById('subjectInput').value, startedAt:now}));
+      pushWidgetState(); syncUI();
+    }
+    function stopTimer(){
+      const raw=localStorage.getItem(TIMER_KEY); if(!raw) return;
+      const act=JSON.parse(raw); const mins=Math.max(1,Math.round((Date.now()-act.startedAt)/60000));
+      db.records.push({id:`${act.student}_${act.startedAt}`, student:act.student, subject:act.subject, date:today(), minutes:mins});
+      saveDB(); localStorage.removeItem(TIMER_KEY); pushWidgetState(); syncUI(); renderStudent();
+    }
+
+    function syncUI(){
       clearInterval(ticker);
-      const raw = localStorage.getItem(TIMER_KEY);
-      const startBtn = document.getElementById('startBtn');
-      const stopBtn = document.getElementById('stopBtn');
-      const box = document.getElementById('timerBox');
-      if (!raw) {
-        startBtn.disabled = false; stopBtn.disabled = true;
-        box.classList.remove('live');
-        document.getElementById('clockDisplay').textContent = '00:00:00';
-        document.getElementById('clockStatus').textContent = 'Ready to focus';
-        return;
-      }
-      const active = JSON.parse(raw);
-      startBtn.disabled = true; stopBtn.disabled = false;
-      box.classList.add('live');
-      document.getElementById('clockStatus').textContent = `Studying ${active.subject}`;
-      const tick = () => {
-        const s = Math.floor((Date.now() - active.startedAt) / 1000);
-        const hh = String(Math.floor(s / 3600)).padStart(2, '0');
-        const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-        const ss = String(s % 60).padStart(2, '0');
-        document.getElementById('clockDisplay').textContent = `${hh}:${mm}:${ss}`;
-      };
-      tick();
-      ticker = setInterval(tick, 1000);
+      const act=JSON.parse(localStorage.getItem(TIMER_KEY)||'null');
+      document.getElementById('startBtn').disabled=!!act; document.getElementById('stopBtn').disabled=!act;
+      if(!act){ document.getElementById('clock').textContent='00:00:00'; return; }
+      const tick=()=>{ const s=Math.floor((Date.now()-act.startedAt)/1000);
+        document.getElementById('clock').textContent=`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+      tick(); ticker=setInterval(tick,1000);
     }
 
-    function stopSession() {
-      const raw = localStorage.getItem(TIMER_KEY);
-      if (!raw) return;
-      const active = JSON.parse(raw);
-      const minutes = Math.max(1, Math.round((Date.now() - active.startedAt) / 60000));
-      db.records.push({ id: `${active.student}_${active.startedAt}`, student: active.student, subject: active.subject, date: today(), minutes });
-      saveDB(); localStorage.removeItem(TIMER_KEY);
-      syncTimer(); renderStudent();
+    function renderStudent(){
+      const cutoff = new Date(Date.now()-4*86400000).toISOString().slice(0,10);
+      const mine = db.records.filter(r=>r.student===user.name && r.date>=cutoff).slice().reverse();
+      document.getElementById('stuTable').innerHTML = mine.length
+        ? `<table><thead><tr><th>Date</th><th>Subject</th><th>Time</th></tr></thead><tbody>${mine.map(r=>`<tr><td>${r.date}</td><td>${r.subject}</td><td>${fmt(r.minutes)}</td></tr>`).join('')}</tbody></table>`
+        : '<div class="muted">No sessions in last 5 days.</div>';
     }
 
-    function renderStudent() {
-      const mine = db.records.filter(r => r.student === user.name);
-      if (!mine.length) { document.getElementById('studentTable').innerHTML = '<p class="muted">No sessions recorded yet.</p>'; return; }
-      const rows = mine.slice().reverse().map(r => `<tr><td>${r.date}</td><td>${r.subject}</td><td>${fmt(r.minutes)}</td></tr>`).join('');
-      document.getElementById('studentTable').innerHTML = `<table><thead><tr><th>Date</th><th>Subject</th><th>Duration</th></tr></thead><tbody>${rows}</tbody></table>`;
+    function getPayload(){ return 'SVSYNC:'+btoa(unescape(encodeURIComponent(JSON.stringify(db.records.filter(r=>r.student===user.name))))); }
+
+    async function shareQuick(){
+      const p=getPayload(), file=new File([p],`StudyVault_${user.name}_${today()}.svsync`,{type:'text/plain'});
+      if(navigator.canShare?.({files:[file]})){ try{ await navigator.share({title:'Study Vault Sync',text:p,files:[file]}); notify('Shared via Quick Share'); return; }catch{} }
+      navigator.clipboard?.writeText(p); notify('Code copied for Quick Share');
     }
 
-    function getSyncCode() {
-      const mine = db.records.filter(r => r.student === user.name);
-      return 'SVSYNC:' + btoa(unescape(encodeURIComponent(JSON.stringify(mine))));
+    async function syncSameWifi(){
+      const p=getPayload();
+      navigator.clipboard?.writeText(p);
+      const host = prompt('Admin same-Wi-Fi IP/URL (optional, leave blank to copy packet):','');
+      if(!host) return notify('Wi-Fi sync packet copied');
+      try{ await fetch(`${host.replace(/\/$/,'')}/sync`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload:p})}); notify('Sent over Wi-Fi'); }
+      catch{ notify('LAN unreachable; packet copied'); }
     }
 
-    async function shareP2P() {
-      const payload = getSyncCode();
-      const file = new File([payload], `StudyVault_${user.name.replace(/\s+/g,'_')}_${today()}.svsync`, { type: 'text/plain' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ title: 'Study Vault Sync', text: payload, files: [file] }); return; } catch {}
-      }
-      if (navigator.share) {
-        try { await navigator.share({ title: 'Study Vault Sync', text: payload }); return; } catch {}
-      }
-      copySync();
-    }
-
-    function copySync() {
-      const p = getSyncCode();
-      navigator.clipboard?.writeText(p).then(() => alert('SVSYNC code copied for P2P / Wi-Fi share!')).catch(() => prompt('Copy sync code:', p));
-    }
-
-    function exportStudentPDF() {
-      const mine = db.records.filter(r => r.student === user.name);
-      const safe = (s) => String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([()\\])/g, '\\$1');
-      const lines = [`Student: ${user.name}`, `Date: ${today()}`, '--------------------------------', ...mine.map(r => `${r.date} | ${r.subject} | ${r.minutes}m`)];
-      const ops = ['BT', '/F1 14 Tf', '40 770 Td', '(Study Vault Report) Tj', '/F1 10 Tf', '0 -22 Td'];
-      lines.slice(0, 32).forEach(l => ops.push(`(${safe(l)}) Tj`, '0 -16 Td'));
-      ops.push('/F1 7 Tf', '0 -16 Td', `(${safe(getSyncCode())}) Tj`, 'ET');
-      const stream = ops.join('\n');
-      const objs = [
-        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+    function makeColourPDF(title, rows, syncTag){
+      const esc=(s)=>String(s).replace(/[^\x20-\x7E]/g,'?').replace(/([()\\])/g,'\\$1');
+      const ops=['q 0.08 0.45 0.78 rg 0 760 612 60 re f BT /F1 18 Tf 1 1 1 rg 30 784 Td ('+esc(title)+') Tj ET Q',
+        'BT /F1 10 Tf 0.1 0.15 0.25 rg 30 735 Td'];
+      rows.slice(0,34).forEach(r=>{ ops.push(`(${esc(r)}) Tj`,'0 -16 Td'); });
+      if(syncTag) ops.push('/F1 7 Tf','0 -16 Td',`(${esc(syncTag)}) Tj`);
+      ops.push('ET');
+      const stream=ops.join('\n');
+      const objs=['1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj','2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
         '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 820] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
-        '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-        `5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`
-      ];
-      let pdf = '%PDF-1.4\n'; const off = [0];
-      objs.forEach(o => { off.push(pdf.length); pdf += o + '\n'; });
-      const xref = pdf.length;
-      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
-      for (let i = 1; i <= objs.length; i++) pdf += String(off[i]).padStart(10, '0') + ' 00000 n \n';
-      pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
-      a.download = `StudyVault_${user.name.replace(/\s+/g,'_')}_${today()}.pdf`;
-      a.click();
+        '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',`5 0 obj << /Length ${stream.length} >> stream\n${stream}\nendstream endobj`];
+      let pdf='%PDF-1.4\n'; const off=[0]; objs.forEach(o=>{off.push(pdf.length); pdf+=o+'\n';});
+      const xr=pdf.length; pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+      for(let i=1;i<=objs.length;i++) pdf+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+      pdf+=`trailer << /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+      return new Blob([pdf],{type:'application/pdf'});
     }
 
-    function renderAdmin() {
-      const f = document.getElementById('dateFilter').value;
-      const list = f ? db.records.filter(r => r.date === f) : db.records;
-      if (!list.length) { document.getElementById('adminTable').innerHTML = '<p class="muted">No student records yet.</p>'; return; }
-      const map = {};
-      list.forEach(r => { const k = `${r.student}|${r.date}`; map[k] = (map[k] || 0) + r.minutes; });
-      const rows = Object.entries(map).map(([k, m]) => { const [s, d] = k.split('|'); return `<tr><td>${s}</td><td>${d}</td><td><strong>${fmt(m)}</strong></td></tr>`; }).join('');
-      document.getElementById('adminTable').innerHTML = `<table><thead><tr><th>Student</th><th>Date</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table>`;
+    function exportStudentColourPDF(){
+      const mine=db.records.filter(r=>r.student===user.name);
+      const blob=makeColourPDF(`Study Vault - ${user.name}`, mine.map(r=>`${r.date} | ${r.subject} | ${r.minutes} min`), getPayload());
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`StudyVault_${user.name}_${today()}.pdf`; a.click();
+      shareQuick();
     }
 
-    function exportAdminCSV() {
-      const csv = ['student,date,subject,minutes', ...db.records.map(r => `${r.student},${r.date},${r.subject},${r.minutes}`)].join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = `StudyVault_Admin_${today()}.csv`;
-      a.click();
+    function setPeriod(mode){
+      const d=new Date(), to=today();
+      if(mode==='daily'){ document.getElementById('fromDate').value=to; document.getElementById('toDate').value=to; }
+      if(mode==='weekly'){ d.setDate(d.getDate()-6); document.getElementById('fromDate').value=d.toISOString().slice(0,10); document.getElementById('toDate').value=to; }
+      if(mode==='monthly'){ d.setDate(d.getDate()-29); document.getElementById('fromDate').value=d.toISOString().slice(0,10); document.getElementById('toDate').value=to; }
+      renderAdmin();
     }
 
-    function mergeRecords(arr) {
-      if (!Array.isArray(arr)) return 0;
-      const seen = new Set(db.records.map(r => r.id));
-      let added = 0;
-      arr.forEach(r => { if (r?.id && !seen.has(r.id)) { db.records.push(r); seen.add(r.id); added++; } });
+    function adminFiltered(){
+      const f=document.getElementById('fromDate').value, t=document.getElementById('toDate').value;
+      return db.records.filter(r=>(!f||r.date>=f)&&(!t||r.date<=t));
+    }
+
+    function renderAdmin(){
+      const list=adminFiltered();
+      if(!list.length){ document.getElementById('adminTable').innerHTML='<div class="muted">No records.</div>'; return; }
+      const studs=[...new Set(list.map(r=>r.student))].sort(), dates=[...new Set(list.map(r=>r.date))].sort().reverse(), map={};
+      list.forEach(r=>{ map[`${r.date}|${r.student}`]=(map[`${r.date}|${r.student}`]||0)+r.minutes; });
+      const head=`<th>Date</th>${studs.map(s=>`<th>${s}</th>`).join('')}<th>Total</th>`;
+      const body=dates.map(d=>{ let sum=0; const tds=studs.map(s=>{const m=map[`${d}|${s}`]||0; sum+=m; return `<td>${m?fmt(m):'-'}</td>`; }).join(''); return `<tr><td>${d}</td>${tds}<td><strong>${fmt(sum)}</strong></td></tr>`; }).join('');
+      document.getElementById('adminTable').innerHTML=`<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+
+    function exportAdminColourPDF(){
+      const list=adminFiltered();
+      const lines=list.map(r=>`${r.date} | ${r.student} | ${r.subject} | ${r.minutes} min`);
+      const blob=makeColourPDF('Study Vault - Admin Competitive Report', lines, '');
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Admin_Report_${today()}.pdf`; a.click();
+    }
+
+    function mergeRecords(arr){
+      if(!Array.isArray(arr)) return 0;
+      const seen=new Set(db.records.map(r=>r.id)); let added=0;
+      arr.forEach(r=>{ if(r?.id && !seen.has(r.id)){ db.records.push(r); seen.add(r.id); added++; } });
       saveDB(); renderAdmin(); return added;
     }
 
-    function importSync() {
-      const raw = document.getElementById('syncBox').value.trim();
-      if (!raw) return;
-      try {
-        const b64 = raw.includes('SVSYNC:') ? raw.split('SVSYNC:')[1].trim().split(/\s/)[0] : raw;
-        const json = raw.includes('SVSYNC:') ? decodeURIComponent(escape(atob(b64))) : raw;
-        const count = mergeRecords(JSON.parse(json));
-        document.getElementById('syncBox').value = '';
-        alert(`${count} new session(s) synced!`);
-      } catch { alert('Invalid sync code format.'); }
+    function importBox(){
+      const raw=document.getElementById('syncBox').value.trim(); if(!raw) return;
+      try{
+        const json=raw.includes('SVSYNC:')?decodeURIComponent(escape(atob(raw.split('SVSYNC:')[1].trim().split(/\s/)[0]))):raw;
+        const c=mergeRecords(JSON.parse(json)); document.getElementById('syncBox').value='';
+        notify(`Received & updated ${c} session(s)`);
+      }catch{ notify('Invalid sync payload'); }
     }
 
-    function importFile(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const m = String(r.result || '').match(/SVSYNC:[A-Za-z0-9+/=]+/);
-        if (!m) return alert('No SVSYNC payload found in file.');
-        document.getElementById('syncBox').value = m[0];
-        importSync();
-      };
+    function importFile(e){
+      const file=e.target.files?.[0]; if(!file) return;
+      const r=new FileReader();
+      r.onload=()=>{ const m=String(r.result||'').match(/SVSYNC:[A-Za-z0-9+/=]+/); if(!m) return notify('No SVSYNC found in PDF/file'); document.getElementById('syncBox').value=m[0]; importBox(); };
       r.readAsText(file);
     }
 
+    setInterval(()=>{ if(user?.role==='student'){ pollWidget(); renderStudent(); syncUI(); } }, 3000);
     renderApp();
   </script>
 </body>
