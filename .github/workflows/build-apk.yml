@@ -76,9 +76,9 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
-          import struct, zlib
+          import re, struct, zlib
 
-          # 1. Ensure receiver registered in AndroidManifest.xml
+          # 1. Register widget receiver in AndroidManifest.xml
           mp = Path("android/app/src/main/AndroidManifest.xml")
           txt = mp.read_text(encoding="utf-8")
           receiver = """
@@ -99,15 +99,48 @@ jobs:
               txt = txt.replace("</application>", receiver + "\n    </application>", 1)
               mp.write_text(txt, encoding="utf-8")
 
-          # 2. Ensure Kotlin plugin enabled in android/app/build.gradle
-          gp = Path("android/app/build.gradle")
-          gtxt = gp.read_text(encoding="utf-8")
-          if "kotlin-android" not in gtxt and "org.jetbrains.kotlin.android" not in gtxt:
-              gtxt = gtxt.replace("apply plugin: 'com.android.application'",
-                                  "apply plugin: 'com.android.application'\napply plugin: 'org.jetbrains.kotlin.android'", 1)
-              gp.write_text(gtxt, encoding="utf-8")
+          # 2. Detect Kotlin version from variables.gradle if present
+          kotlin_ver = "1.9.24"
+          vp = Path("android/variables.gradle")
+          if vp.exists():
+              m = re.search(r'kotlinVersion\s*=\s*[\'"]([^\'"]+)[\'"]', vp.read_text(encoding="utf-8"))
+              if m:
+                  kotlin_ver = m.group(1)
 
-          # 3. Generate unique 3D glossy geometric vault icon (no external packages needed)
+          # 3. Add Kotlin Gradle plugin classpath to root android/build.gradle
+          root_gp = Path("android/build.gradle")
+          rg = root_gp.read_text(encoding="utf-8")
+          if "kotlin-gradle-plugin" not in rg:
+              rg = re.sub(
+                  r'(dependencies\s*\{)',
+                  rf'\1\n        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:{kotlin_ver}"',
+                  rg,
+                  count=1
+              )
+              root_gp.write_text(rg, encoding="utf-8")
+
+          # 4. Enable kotlin-android in android/app/build.gradle cleanly
+          app_gp = Path("android/app/build.gradle")
+          ag = app_gp.read_text(encoding="utf-8")
+          ag = re.sub(r"^\s*apply plugin:\s*['\"]org\.jetbrains\.kotlin\.android['\"]\s*\n?", "", ag, flags=re.M)
+          if "kotlin-android" not in ag:
+              if "apply plugin: 'com.android.application'" in ag:
+                  ag = ag.replace(
+                      "apply plugin: 'com.android.application'",
+                      "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'",
+                      1
+                  )
+              elif "plugins {" in ag:
+                  ag = ag.replace("plugins {", "plugins {\n    id 'kotlin-android'", 1)
+          if "kotlin-stdlib" not in ag and "dependencies {" in ag:
+              ag = ag.replace(
+                  "dependencies {",
+                  f"dependencies {{\n    implementation \"org.jetbrains.kotlin:kotlin-stdlib:{kotlin_ver}\"",
+                  1
+              )
+          app_gp.write_text(ag, encoding="utf-8")
+
+          # 5. Generate unique 3D glossy geometric vault icon
           def write_3d_icon(path, size=192):
               raw = bytearray()
               cx = cy = size / 2.0
@@ -116,11 +149,9 @@ jobs:
                   for x in range(size):
                       dx, dy = (x - cx) / cx, (y - cy) / cy
                       d = (dx*dx + dy*dy) ** 0.5
-                      # Deep tech gradient background
                       r = int(15 + 30 * (1 - y/size))
                       g = int(28 + 70 * (1 - x/size))
                       b = int(58 + 120 * (y/size))
-                      # Glowing 3D cyan-indigo ring & cube center
                       if 0.48 < d < 0.62:
                           r, g, b = 56, 189, 248
                       elif abs(dx) < 0.28 and abs(dy) < 0.28:
