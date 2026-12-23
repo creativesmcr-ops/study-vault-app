@@ -140,7 +140,7 @@ jobs:
               )
           app_gp.write_text(ag, encoding="utf-8")
 
-          # 5. Generate unique 3D glossy geometric vault icon
+          # 5. Generate unique 3D glossy geometric vault icon (skip mipmap-anydpi*)
           def write_3d_icon(path, size=192):
               raw = bytearray()
               cx = cy = size / 2.0
@@ -170,10 +170,21 @@ jobs:
               png += chunk(b"IEND", b"")
               Path(path).write_bytes(png)
 
-          for d in Path("android/app/src/main/res").glob("mipmap-*"):
-              if d.is_dir():
-                  write_3d_icon(d / "ic_launcher.png")
-                  write_3d_icon(d / "ic_launcher_round.png")
+          res_root = Path("android/app/src/main/res")
+          for d in res_root.glob("mipmap-*"):
+              if not d.is_dir():
+                  continue
+              if d.name.startswith("mipmap-anydpi"):
+                  for stray in ("ic_launcher.png", "ic_launcher_round.png"):
+                      sp = d / stray
+                      if sp.exists():
+                          sp.unlink()
+                  continue
+              write_3d_icon(d / "ic_launcher.png")
+              write_3d_icon(d / "ic_launcher_round.png")
+              fg = d / "ic_launcher_foreground.png"
+              if fg.exists():
+                  write_3d_icon(fg)
           PY
 
       - name: Build debug APK
